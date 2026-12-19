@@ -36,7 +36,7 @@ canvas{position:fixed;inset:0;pointer-events:none}
 <div class="card" id="win">
   
   <h1>Merci ! Choisis une date, une heure et un lieu</h1>
-  <div id="form"><label>Date<input type="date" id="d"></label><label>Heure<input type="time" id="h"></label><label>Lieu<input type="text" id="l" placeholder="Ex : un café, un parc…"></label><button id="ok" style="background:var(--yes);color:var(--yesfg)">Valider</button></div><div id="done" style="display:none"><p id="recap" style="font-size:22px"></p><a class="btn" id="wa" target="_blank" rel="noopener">Envoyer ma réponse par WhatsApp</a><br><a class="btn" id="mail" style="background:var(--no);color:var(--nofg)">Envoyer par email</a></div>
+  <div id="form"><label>Date<input type="date" id="d"></label><label>Heure<input type="time" id="h"></label><label>Lieu<input type="text" id="l" placeholder="Ex : un café, un parc…"></label><button id="ok" style="background:var(--yes);color:var(--yesfg)">Valider</button></div><div id="done" style="display:none"><p id="recap" style="font-size:22px"></p><p id="st"></p><div id="fb" style="display:none"><a class="btn" id="wa" target="_blank" rel="noopener">Envoyer ma réponse par WhatsApp</a><br><a class="btn" id="mail" style="background:var(--no);color:var(--nofg)">Envoyer par email</a></div></div>
 </div>
 <canvas id="c"></canvas>
 <script>
@@ -69,6 +69,9 @@ document.getElementById('ok').addEventListener('click',function(){
   document.getElementById('recap').textContent=t;
   document.getElementById('wa').href='https://wa.me/261389262895?text='+encodeURIComponent(t);document.getElementById('mail').href='mailto:rasoamiaramrinajulien@gmail.com?subject='+encodeURIComponent('Ma réponse')+'&body='+encodeURIComponent(t);
   document.getElementById('done').style.display='block';
+  var st=document.getElementById('st'),fb=document.getElementById('fb');
+  st.textContent='Envoi en cours…';
+  fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:'43590340-ad2f-4a0b-8a97-60199b6bddde',subject:'Réponse à ta page surprise',from_name:'Page surprise',date:ds,heure:h,lieu:l,message:t})}).then(function(r){return r.json()}).then(function(j){if(j.success){st.textContent='Ta réponse a bien été envoyée. Merci !'}else{throw 0}}).catch(function(){st.textContent='';fb.style.display='block'});
 });
 function confetti(){
   var c=document.getElementById('c'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
