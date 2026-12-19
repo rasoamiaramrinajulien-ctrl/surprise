@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Est-ce qu'on peut parler ?</title>
+<meta name="claude:search" content="Page surprise ludique avec une question et deux boutons Oui et Non. Le bouton Non fuit la souris ou le doigt, donc seul Oui peut être cliqué. Après Oui, un message de surprise s'affiche avec des confettis.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff1f5;--fg:#3b0a1e;--yes:#e11d63;--yesfg:#fff;--no:#e5e7eb;--nofg:#374151;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0b13;--fg:#ffe4ee;--yes:#f43f7e;--yesfg:#fff;--no:#3f3f46;--nofg:#e5e7eb;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c0b13;--fg:#ffe4ee;--yes:#f43f7e;--yesfg:#fff;--no:#3f3f46;--nofg:#e5e7eb;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+.card{padding:24px;max-width:90%}
+.emoji{font-size:64px;animation:b 1.6s ease-in-out infinite}
+@keyframes b{50%{transform:translateY(-10px)}}
+h1{font-size:clamp(24px,6vw,40px);margin:12px 0 28px}
+.row{display:flex;gap:16px;justify-content:center;align-items:center;min-height:70px}
+button{border:0;border-radius:999px;font-size:20px;padding:14px 32px;cursor:pointer;font-weight:600;transition:transform .15s}
+#yes{background:var(--yes);color:var(--yesfg);transform-origin:center}
+#no{background:var(--no);color:var(--nofg)}
+#no.run{position:fixed;transition:left .2s,top .2s}
+#win{display:none}
+label{display:block;font-size:18px;margin:14px 0;text-align:left}
+input{width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font-size:18px;border-radius:12px;border:2px solid var(--yes);background:var(--bg);color:var(--fg)}
+a.btn{display:inline-block;margin-top:16px;background:var(--yes);color:var(--yesfg);text-decoration:none;border-radius:999px;padding:14px 28px;font-weight:600}
+canvas{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="card" id="ask">
+  
+  <h1>Est-ce qu'on peut parler ?</h1>
+  <div class="row"><button id="yes">Oui</button><button id="no">Non</button></div>
+</div>
+<div class="card" id="win">
+  
+  <h1>Merci ! Choisis une date, une heure et un lieu</h1>
+  <div id="form"><label>Date<input type="date" id="d"></label><label>Heure<input type="time" id="h"></label><label>Lieu<input type="text" id="l" placeholder="Ex : un café, un parc…"></label><button id="ok" style="background:var(--yes);color:var(--yesfg)">Valider</button></div><div id="done" style="display:none"><p id="recap" style="font-size:22px"></p><a class="btn" id="wa" target="_blank" rel="noopener">Envoyer ma réponse par WhatsApp</a><br><a class="btn" id="mail" style="background:var(--no);color:var(--nofg)">Envoyer par email</a></div>
+</div>
+<canvas id="c"></canvas>
+<script>
+var yes=document.getElementById('yes'),no=document.getElementById('no'),scale=1;
+function dodge(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  no.classList.add('run');
+  var w=window.innerWidth-no.offsetWidth-10,h=window.innerHeight-no.offsetHeight-10;
+  var r=yes.getBoundingClientRect(),x,y,t=0;
+  do{x=Math.random()*w;y=Math.random()*h;t++}
+  while(t<30&&x<r.right+20&&x+no.offsetWidth>r.left-20&&y<r.bottom+20&&y+no.offsetHeight>r.top-20);
+  no.style.left=Math.max(5,x)+'px';no.style.top=Math.max(5,y)+'px';
+  scale=Math.min(scale+0.08,1.8);yes.style.transform='scale('+scale+')';
+}
+['mouseover','pointerdown','touchstart','click','focus'].forEach(function(ev){no.addEventListener(ev,dodge,{passive:false})});
+document.addEventListener('mousemove',function(e){
+  var r=no.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(Math.hypot(e.clientX-cx,e.clientY-cy)<90&&no.classList.contains('run'))dodge();
+});
+yes.addEventListener('click',function(){
+  document.getElementById('ask').style.display='none';no.style.display='none';
+  document.getElementById('win').style.display='block';
+});
+document.getElementById('ok').addEventListener('click',function(){
+  var d=document.getElementById('d').value,h=document.getElementById('h').value,l=document.getElementById('l').value.trim();
+  if(!d||!h||!l){alert&&0;document.getElementById('l').placeholder='Choisis une date, une heure et un lieu';return}
+  var ds=new Date(d+'T00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  var t='Oui, on peut parler ! Le '+ds+' à '+h+', lieu : '+l;
+  document.getElementById('form').style.display='none';
+  document.getElementById('recap').textContent=t;
+  document.getElementById('wa').href='https://wa.me/261389262895?text='+encodeURIComponent(t);document.getElementById('mail').href='mailto:rasoamiaramrinajulien@gmail.com?subject='+encodeURIComponent('Ma réponse')+'&body='+encodeURIComponent(t);
+  document.getElementById('done').style.display='block';
+});
+function confetti(){
+  var c=document.getElementById('c'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  var cols=['#e11d63','#f59e0b','#10b981','#3b82f6','#a855f7'],p=[];
+  for(var i=0;i<160;i++)p.push({x:Math.random()*c.width,y:-Math.random()*c.height,s:4+Math.random()*7,v:2+Math.random()*4,d:Math.random()*6,c:cols[i%5]});
+  (function f(){x.clearRect(0,0,c.width,c.height);
+    p.forEach(function(q){q.y+=q.v;q.x+=Math.sin(q.d+=0.05)*2;if(q.y>c.height)q.y=-10;x.fillStyle=q.c;x.fillRect(q.x,q.y,q.s,q.s)});
+    requestAnimationFrame(f)})();
+}
+</script>
+</body>
+</html>
